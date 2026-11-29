@@ -95,9 +95,7 @@ def extract_grid_and_target(baza):
     if not target:
         target = inferred[-1] if inferred else list(atrybuty.keys())[-1]
 
-    print("ATRYBUTY:", list(atrybuty.keys()))
-    print("WNIOSKOWANE:", inferred)
-    print("CEL:", target) 
+    
     inferred_set = set(inferred)
     grid = {}
     for attr_name, spec in atrybuty.items():
