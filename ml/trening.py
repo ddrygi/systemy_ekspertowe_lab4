@@ -40,10 +40,11 @@ def main():
     )
 
     clf = DecisionTreeClassifier(
-        criterion="gini",
-        max_depth=4,
-        random_state=split.get("random_state", 42),
-    )
+    criterion="gini",
+    max_depth=4,
+    min_samples_leaf=2,
+    random_state=split.get("random_state", 42),
+)
     pipe = Pipeline([
         ("prep", preprocessor),
         ("model", clf),

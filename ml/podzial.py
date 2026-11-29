@@ -1,58 +1,112 @@
-﻿import json
+﻿
+import json
 from pathlib import Path
+
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold
 
 ML_DIR = Path(__file__).resolve().parent
 DATA_PATH = ML_DIR / "dane.csv"
 META_PATH = ML_DIR / "metadane.json"
 OUT_PATH = ML_DIR / "podzial.json"
+
 EXCLUDED_COLS = {"sample_id", "label_source"}
 
 
 def main():
     df = pd.read_csv(DATA_PATH)
-    meta = json.loads(META_PATH.read_text(encoding="utf-8")) if META_PATH.exists() else {}
+    meta = json.loads(META_PATH.read_text(encoding="utf-8"))
 
-    target = meta.get("atrybut_docelowy") or df.columns[-1]
-    features = meta.get("cechy") or [
-        c for c in df.columns if c != target and c not in EXCLUDED_COLS
+    target = meta["atrybut_docelowy"]
+    features = [
+        c for c in meta["cechy"]
+        if c in df.columns and c != target and c not in EXCLUDED_COLS
     ]
-    features = [c for c in features if c in df.columns and c != target and c not in EXCLUDED_COLS]
 
-    # Brak przecieku informacji: podzial wykonujemy przed jakimkolwiek dopasowaniem
-    # (kodowaniem cech, skalowaniem, uczeniem drzewa) na podstawie samych indeksow.
-    class_counts = df[target].value_counts()
-    can_stratify = class_counts.min() >= 2 and len(df) * 0.2 >= df[target].nunique()
+    if not features:
+        raise ValueError("Brak cech wejściowych.")
 
-    stratify_arg = df[target] if can_stratify else None
-    train_idx, test_idx = train_test_split(
-        df.index.tolist(),
-        test_size=0.2,
+    # Identyczne kombinacje cech wejściowych otrzymują ten sam identyfikator grupy.
+    groups = df.groupby(features, sort=False, dropna=False).ngroup()
+
+    # Pięciokrotny podział stratyfikowany z zachowaniem całych grup.
+    splitter = StratifiedGroupKFold(
+        n_splits=5,
+        shuffle=True,
         random_state=42,
-        stratify=stratify_arg,
     )
+
+    splits = list(splitter.split(df[features], df[target], groups))
+
+    # Wybieramy podział zbliżony do 80% treningu i 20% testu,
+    # zachowując możliwie dobry rozkład klas.
+    best_split = None
+    best_score = float("inf")
+
+    for train_idx, test_idx in splits:
+        test_ratio = len(test_idx) / len(df)
+
+        train_dist = (
+            df.iloc[train_idx][target].value_counts(normalize=True)
+        )
+        test_dist = (
+            df.iloc[test_idx][target].value_counts(normalize=True)
+        )
+
+        all_classes = df[target].unique()
+        distribution_error = sum(
+            abs(train_dist.get(c, 0) - test_dist.get(c, 0))
+            for c in all_classes
+        )
+
+        score = abs(test_ratio - 0.2) + distribution_error
+
+        if score < best_score:
+            best_score = score
+            best_split = (train_idx, test_idx)
+
+    train_idx, test_idx = best_split
+
+    train_groups = set(groups.iloc[train_idx])
+    test_groups = set(groups.iloc[test_idx])
+
+    if train_groups & test_groups:
+        raise RuntimeError("Wykryto przeciek grup między treningiem i testem.")
 
     podzial = {
         "plik_zrodlowy": "ml/dane.csv",
         "atrybut_docelowy": target,
         "cechy_wejsciowe": features,
-        "test_size": 0.2,
+        "metoda": "StratifiedGroupKFold",
+        "n_splits": 5,
+        "test_size_docelowy": 0.2,
         "random_state": 42,
-        "stratify": bool(can_stratify),
-        "liczba_rekordow": int(len(df)),
-        "liczba_trening": int(len(train_idx)),
-        "liczba_test": int(len(test_idx)),
-        "klasy_trening": df.loc[train_idx, target].value_counts().to_dict(),
-        "klasy_test": df.loc[test_idx, target].value_counts().to_dict(),
+        "liczba_rekordow": len(df),
+        "liczba_grup": int(groups.nunique()),
+        "liczba_grup_trening": int(len(train_groups)),
+        "liczba_grup_test": int(len(test_groups)),
+        "liczba_trening": len(train_idx),
+        "liczba_test": len(test_idx),
+        "klasy_trening": df.iloc[train_idx][target].value_counts().to_dict(),
+        "klasy_test": df.iloc[test_idx][target].value_counts().to_dict(),
         "train_indices": sorted(int(i) for i in train_idx),
         "test_indices": sorted(int(i) for i in test_idx),
     }
 
-    OUT_PATH.write_text(json.dumps(podzial, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Zapisano {OUT_PATH}")
+    OUT_PATH.write_text(
+        json.dumps(podzial, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    print(f"Zapisano: {OUT_PATH}")
+    print(f"Metoda: {podzial['metoda']}")
     print(f"Cechy: {features}")
-    print(f"Rekordy: {len(df)} | Trening: {len(train_idx)} | Test: {len(test_idx)} | Stratify: {can_stratify}")
+    print(f"Grupy: {len(train_groups)} trening / {len(test_groups)} test")
+    print(f"Rekordy: {len(train_idx)} trening / {len(test_idx)} test")
+    print("\nKlasy treningowe:")
+    print(podzial["klasy_trening"])
+    print("\nKlasy testowe:")
+    print(podzial["klasy_test"])
 
 
 if __name__ == "__main__":
