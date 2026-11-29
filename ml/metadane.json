@@ -1,0 +1,17 @@
+{
+  "baza_wiedzy": "moja_dziedzina.json",
+  "silnik": "se.silnik.wnioskuj_w_przod",
+  "atrybut_docelowy": "transport",
+  "seed": 42,
+  "sposob_probkowania": "pelna_siatka_kombinacji",
+  "szum_etykiet": "brak",
+  "liczba_kombinacji": 72,
+  "liczba_wierszy": 72,
+  "liczba_luk": 0,
+  "cechy": [
+    "odleglosc",
+    "pogoda",
+    "pospiech",
+    "bagaz"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "nazwa": "Dobór środka transportu",
+  "cel": "transport",
+  "atrybuty": {
+    "odleglosc": {
+      "typ": "liczba",
+      "pytanie": "Jaka jest odległość do celu (km)?",
+      "zakres": [0, 30]
+    },
+    "pogoda": {
+      "typ": "wybor",
+      "pytanie": "Jaka jest pogoda?",
+      "wartosci": ["dobra", "zla"]
+    },
+    "pospiech": {
+      "typ": "wybor",
+      "pytanie": "Czy się spieszysz?",
+      "wartosci": ["tak", "nie"]
+    },
+    "bagaz": {
+      "typ": "wybor",
+      "pytanie": "Jaki masz bagaż?",
+      "wartosci": ["maly", "duzy"]
+    },
+    "typ_transportu": {
+      "typ": "wniosek",
+      "wartosci": ["prywatny", "publiczny"]
+    },
+    "transport": {
+      "typ": "wniosek",
+      "wartosci": ["pieszo", "rower", "hulajnoga", "autobus", "samochod", "taksowka", "pociag"]
+    }
+  },
+  "reguly": [
+    {
+      "id": "P1",
+      "jesli": [["odleglosc", ">", 5]],
+      "to": ["typ_transportu", "publiczny"],
+      "metafora": "Powyżej 5 km prywatny transport staje się mniej wygodny."
+    },
+    {
+      "id": "P2",
+      "jesli": [["odleglosc", "<=", 5]],
+      "to": ["typ_transportu", "prywatny"],
+      "metafora": "Na krótkich dystansach wygodniej iść lub jechać prywatnie."
+    },
+    {
+      "id": "R1",
+      "jesli": [["typ_transportu", "==", "publiczny"], ["pogoda", "==", "dobra"], ["pospiech", "==", "nie"]],
+      "to": ["transport", "autobus"],
+      "metafora": "Dobra pogoda i brak pośpiechu – autobus wystarczy.",
+      "coto": "Zwykły autobus miejski lub podmiejski."
+    },
+    {
+      "id": "R2",
+      "jesli": [["typ_transportu", "==", "publiczny"], ["pogoda", "==", "dobra"], ["pospiech", "==", "tak"]],
+      "to": ["transport", "taksowka"],
+      "metafora": "Gdy się spieszysz – taksówka jest najszybsza.",
+      "coto": "Taksówka lub aplikacja typu Uber/Bolt."
+    },
+    {
+      "id": "R3",
+      "jesli": [["typ_transportu", "==", "publiczny"], ["pogoda", "==", "zla"], ["bagaz", "==", "maly"]],
+      "to": ["transport", "autobus"],
+      "metafora": "Zła pogoda, ale mały bagaż – autobus nadal OK.",
+      "coto": "Autobus w deszczu z małym bagażem."
+    },
+    {
+      "id": "R4",
+      "jesli": [["typ_transportu", "==", "publiczny"], ["pogoda", "==", "zla"], ["bagaz", "==", "duzy"]],
+      "to": ["transport", "taksowka"],
+      "metafora": "Duży bagaż i zła pogoda – lepiej taksówka.",
+      "coto": "Taksówka z miejscem na duży bagaż."
+    },
+    {
+      "id": "R5",
+      "jesli": [["typ_transportu", "==", "publiczny"], ["odleglosc", ">", 15]],
+      "to": ["transport", "pociag"],
+      "metafora": "Powyżej 15 km pociąg jest wygodniejszy niż autobus.",
+      "coto": "Pociąg regionalny lub PKP."
+    },
+    {
+      "id": "R6",
+      "jesli": [["typ_transportu", "==", "prywatny"], ["pogoda", "==", "dobra"], ["bagaz", "==", "maly"]],
+      "to": ["transport", "rower"],
+      "metafora": "Dobra pogoda i lekki bagaż – idealnie na rower.",
+      "coto": "Rower miejski lub własny."
+    },
+    {
+      "id": "R7",
+      "jesli": [["typ_transportu", "==", "prywatny"], ["pogoda", "==", "dobra"], ["bagaz", "==", "duzy"]],
+      "to": ["transport", "samochod"],
+      "metafora": "Duży bagaż wymaga samochodu.",
+      "coto": "Samochód prywatny."
+    },
+    {
+      "id": "R8",
+      "jesli": [["typ_transportu", "==", "prywatny"], ["pogoda", "==", "zla"], ["pospiech", "==", "nie"]],
+      "to": ["transport", "samochod"],
+      "metafora": "Zła pogoda bez pośpiechu – samochód daje komfort.",
+      "coto": "Samochód w deszczu."
+    },
+    {
+      "id": "R9",
+      "jesli": [["typ_transportu", "==", "prywatny"], ["pogoda", "==", "dobra"], ["pospiech", "==", "tak"]],
+      "to": ["transport", "hulajnoga"],
+      "metafora": "Krótki dystans, dobra pogoda i pośpiech – hulajnoga ominie korki.",
+      "coto": "Hulajnoga elektryczna lub zwykła na szybki przejazd."
+    },
+    
+    {
+      "id": "R10",
+      "jesli": [["odleglosc", "<=", 2], ["pogoda", "==", "dobra"], ["bagaz", "==", "maly"]],
+      "to": ["transport", "pieszo"],
+      "metafora": "Bardzo blisko i ładnie – najlepiej iść piechotą.",
+      "coto": "Spacer do 2 km."
+    },
+    {
+      "id": "R11",
+      "jesli": [["odleglosc", "<=", 3], ["pogoda", "==", "dobra"], ["bagaz", "==", "maly"]],
+      "to": ["transport", "hulajnoga"],
+      "metafora": "3 km to idealny dystans na hulajnogę.",
+      "coto": "Hulajnoga elektryczna lub zwykła."
+    },
+    {
+      "id": "R12",
+      "jesli": [["odleglosc", "<=", 5], ["pogoda", "==", "dobra"], ["pospiech", "==", "nie"]],
+      "to": ["transport", "rower"],
+      "metafora": "Do 5 km bez pośpiechu rower jest najlepszy.",
+      "coto": "Rower na krótkim dystansie."
+    },
+    {
+      "id": "R13",
+      "jesli": [["odleglosc", "<=", 5], ["pogoda", "==", "zla"], ["bagaz", "==", "maly"]],
+      "to": ["transport", "autobus"],
+      "metafora": "Krótko, ale zła pogoda – autobus lepszy niż mokry rower.",
+      "coto": "Autobus na krótkim odcinku."
+    },
+    {
+      "id": "R14",
+      "jesli": [["odleglosc", ">", 5], ["pospiech", "==", "tak"], ["bagaz", "==", "duzy"]],
+      "to": ["transport", "taksowka"],
+      "metafora": "Daleko, szybko i z dużym bagażem – tylko taksówka.",
+      "coto": "Taksówka na dłuższy dystans z bagażem."
+    },
+    {
+      "id": "R15",
+      "jesli": [["odleglosc", ">", 10], ["pogoda", "==", "dobra"], ["pospiech", "==", "nie"]],
+      "to": ["transport", "samochod"],
+      "metafora": "Powyżej 10 km bez pośpiechu wygodniej jechać samochodem.",
+      "coto": "Samochód na średni dystans."
+    },
+    {
+      "id": "R16",
+      "jesli": [["odleglosc", "<=", 1], ["pogoda", "==", "dobra"]],
+      "to": ["transport", "pieszo"],
+      "metafora": "Mniej niż 1 km – zawsze warto iść.",
+      "coto": "Bardzo krótki spacer."
+    },
+    {
+      "id": "R17",
+      "jesli": [["odleglosc", ">", 20]],
+      "to": ["transport", "pociag"],
+      "metafora": "Powyżej 20 km pociąg jest najwygodniejszy.",
+      "coto": "Pociąg na daleki dystans."
+    },
+    {
+      "id": "R18",
+      "jesli": [["pogoda", "==", "zla"], ["pospiech", "==", "tak"]],
+      "to": ["transport", "taksowka"],
+      "metafora": "Zła pogoda + pośpiech = taksówka niezależnie od reszty.",
+      "coto": "Taksówka w awaryjnej sytuacji."
+    },
+    {
+      "id": "R19",
+      "jesli": [["odleglosc", "<=", 4], ["bagaz", "==", "maly"], ["pogoda", "==", "dobra"]],
+      "to": ["transport", "hulajnoga"],
+      "metafora": "Do 4 km z lekkim bagażem hulajnoga jest szybka i przyjemna.",
+      "coto": "Hulajnoga na średnio-krótki dystans."
+    },
+    {
+      "id": "R20",
+      "jesli": [["odleglosc", ">", 5], ["pogoda", "==", "dobra"], ["bagaz", "==", "maly"], ["pospiech", "==", "nie"]],
+      "to": ["transport", "autobus"],
+      "metafora": "Średni dystans, ładna pogoda, brak pośpiechu – autobus wystarczy.",
+      "coto": "Autobus na średnim dystansie."
+    }
+  ]
+}

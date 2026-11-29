@@ -1,0 +1,34 @@
+|--- odleglosc <= 6.00
+|   |--- bagaz_maly <= 0.50
+|   |   |--- pogoda_zla <= 0.50
+|   |   |   |--- class: samochod
+|   |   |--- pogoda_zla >  0.50
+|   |   |   |--- pospiech_nie <= 0.50
+|   |   |   |   |--- class: taksowka
+|   |   |   |--- pospiech_nie >  0.50
+|   |   |   |   |--- class: samochod
+|   |--- bagaz_maly >  0.50
+|   |   |--- pogoda_dobra <= 0.50
+|   |   |   |--- pospiech_nie <= 0.50
+|   |   |   |   |--- class: autobus
+|   |   |   |--- pospiech_nie >  0.50
+|   |   |   |   |--- class: samochod
+|   |   |--- pogoda_dobra >  0.50
+|   |   |   |--- class: rower
+|--- odleglosc >  6.00
+|   |--- pospiech_nie <= 0.50
+|   |   |--- pogoda_dobra <= 0.50
+|   |   |   |--- bagaz_maly <= 0.50
+|   |   |   |   |--- class: taksowka
+|   |   |   |--- bagaz_maly >  0.50
+|   |   |   |   |--- class: autobus
+|   |   |--- pogoda_dobra >  0.50
+|   |   |   |--- class: taksowka
+|   |--- pospiech_nie >  0.50
+|   |   |--- pogoda_dobra <= 0.50
+|   |   |   |--- bagaz_maly <= 0.50
+|   |   |   |   |--- class: taksowka
+|   |   |   |--- bagaz_maly >  0.50
+|   |   |   |   |--- class: autobus
+|   |   |--- pogoda_dobra >  0.50
+|   |   |   |--- class: autobus
